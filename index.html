@@ -1,0 +1,853 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>สรุป Testing for Evaluation of Welded Joints</title>
+<style>
+  :root{
+    --ink:#1a1d21;
+    --ink-soft:#3c4148;
+    --line:#c9cdd3;
+    --line-soft:#e3e6ea;
+    --paper:#f7f6f2;
+    --card:#ffffff;
+    --accent:#b3541e;        /* weld-bead copper/orange */
+    --accent-deep:#7d3a12;
+    --steel:#2c3e50;         /* steel blue */
+    --steel-soft:#eef2f5;
+    --note:#1f6f54;          /* extra-content green */
+    --note-soft:#eaf5f0;
+    --warn:#a8341f;
+    --warn-soft:#fbecea;
+    --mono:'SFMono-Regular',Consolas,'Liberation Mono',Menlo,monospace;
+    --thai:'Sukhumvit Set','Noto Sans Thai',Tahoma,sans-serif;
+  }
+  *{box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{
+    margin:0;
+    background:var(--paper);
+    color:var(--ink);
+    font-family:var(--thai);
+    font-size:16px;
+    line-height:1.72;
+  }
+  .wrap{max-width:1000px;margin:0 auto;padding:0 22px 90px;}
+
+  /* ---------- HEADER ---------- */
+  header.masthead{
+    background:linear-gradient(135deg,#23303c 0%,#2c3e50 55%,#34495e 100%);
+    color:#fff;
+    padding:46px 0 38px;
+    border-bottom:5px solid var(--accent);
+  }
+  header.masthead .wrap{padding-bottom:0;}
+  .eyebrow{
+    font-family:var(--mono);
+    letter-spacing:.32em;
+    text-transform:uppercase;
+    font-size:11px;
+    color:#f0b890;
+    margin:0 0 14px;
+  }
+  header.masthead h1{
+    font-size:34px;
+    line-height:1.25;
+    margin:0 0 16px;
+    font-weight:800;
+  }
+  .by{font-size:14px;color:#c5d0d9;margin:0;line-height:1.6;}
+  .by strong{color:#fff;}
+  .scope{
+    margin-top:22px;
+    padding:14px 18px;
+    background:rgba(255,255,255,.08);
+    border-left:3px solid var(--accent);
+    border-radius:4px;
+    font-size:14px;
+    color:#dde5ea;
+  }
+
+  /* ---------- TOC ---------- */
+  nav.toc{
+    background:var(--card);
+    border:1px solid var(--line);
+    border-radius:10px;
+    padding:22px 26px;
+    margin:34px 0;
+    box-shadow:0 1px 3px rgba(0,0,0,.04);
+  }
+  nav.toc h2{
+    margin:0 0 14px;
+    font-size:13px;
+    letter-spacing:.18em;
+    text-transform:uppercase;
+    color:var(--steel);
+    font-family:var(--mono);
+  }
+  nav.toc ol{margin:0;padding-left:0;list-style:none;counter-reset:toc;
+    columns:2;column-gap:34px;}
+  nav.toc li{counter-increment:toc;margin:0 0 7px;font-size:14.5px;
+    break-inside:avoid;}
+  nav.toc li::before{
+    content:counter(toc,decimal-leading-zero);
+    font-family:var(--mono);
+    color:var(--accent);
+    font-size:12px;
+    margin-right:10px;
+  }
+  nav.toc a{color:var(--ink-soft);text-decoration:none;border-bottom:1px solid transparent;}
+  nav.toc a:hover{color:var(--accent);border-bottom-color:var(--accent);}
+
+  /* ---------- SECTIONS ---------- */
+  section{margin:46px 0 0;scroll-margin-top:20px;}
+  .sec-head{
+    display:flex;
+    align-items:baseline;
+    gap:14px;
+    border-bottom:2px solid var(--steel);
+    padding-bottom:8px;
+    margin-bottom:22px;
+  }
+  .sec-num{
+    font-family:var(--mono);
+    font-size:13px;
+    color:#fff;
+    background:var(--steel);
+    padding:3px 10px;
+    border-radius:4px;
+    flex:none;
+  }
+  .sec-head h2{margin:0;font-size:25px;font-weight:800;color:var(--steel);}
+
+  h3{
+    font-size:19px;
+    color:var(--accent-deep);
+    margin:30px 0 10px;
+    padding-left:12px;
+    border-left:4px solid var(--accent);
+  }
+  h4{font-size:16.5px;color:var(--steel);margin:22px 0 8px;}
+
+  p{margin:10px 0;}
+  ul,ol{margin:10px 0;padding-left:24px;}
+  li{margin:5px 0;}
+  strong{color:var(--ink);}
+
+  .lead{font-size:16.5px;color:var(--ink-soft);}
+
+  /* ---------- BOXES ---------- */
+  .box{
+    border-radius:9px;
+    padding:16px 20px;
+    margin:18px 0;
+    font-size:15px;
+  }
+  .box .box-t{
+    font-weight:700;
+    font-size:13px;
+    letter-spacing:.06em;
+    text-transform:uppercase;
+    margin:0 0 8px;
+    display:flex;align-items:center;gap:8px;
+  }
+  .extra{background:var(--note-soft);border:1px solid #bfe0d3;}
+  .extra .box-t{color:var(--note);}
+  .extra .box-t::before{content:"✚";font-size:15px;}
+  .formula{background:var(--steel-soft);border:1px solid #cdd9e2;}
+  .formula .box-t{color:var(--steel);}
+  .formula .box-t::before{content:"ƒ";font-family:var(--mono);font-size:16px;}
+  .warn{background:var(--warn-soft);border:1px solid #eccac4;}
+  .warn .box-t{color:var(--warn);}
+  .warn .box-t::before{content:"⚠";font-size:15px;}
+  .std{background:#f3eee6;border:1px solid #ddd2c0;}
+  .std .box-t{color:var(--accent-deep);}
+  .std .box-t::before{content:"§";font-size:16px;}
+
+  .eq{
+    font-family:var(--mono);
+    font-size:16px;
+    background:#fff;
+    border:1px solid var(--line);
+    border-radius:6px;
+    padding:10px 16px;
+    margin:10px 0;
+    display:inline-block;
+    color:var(--steel);
+  }
+  .where{font-size:14px;color:var(--ink-soft);margin:6px 0 0;}
+  .where code{font-family:var(--mono);color:var(--accent-deep);background:#f3eee6;
+    padding:1px 5px;border-radius:3px;}
+
+  /* ---------- TABLES ---------- */
+  .tbl-scroll{overflow-x:auto;margin:18px 0;border-radius:8px;border:1px solid var(--line);}
+  table{border-collapse:collapse;width:100%;font-size:14px;background:#fff;min-width:540px;}
+  caption{caption-side:top;text-align:left;font-size:13px;color:var(--ink-soft);
+    padding:0 0 8px;font-style:italic;}
+  th,td{padding:9px 12px;border:1px solid var(--line-soft);text-align:left;vertical-align:top;}
+  thead th{background:var(--steel);color:#fff;font-weight:600;border-color:#3d5063;
+    font-size:13px;letter-spacing:.02em;}
+  tbody tr:nth-child(even){background:#f8f9fa;}
+  td.num,th.num{text-align:center;font-family:var(--mono);}
+
+  /* keyword chips */
+  .chip{
+    display:inline-block;font-family:var(--mono);font-size:12px;
+    background:var(--steel-soft);color:var(--steel);border:1px solid #cdd9e2;
+    padding:1px 8px;border-radius:20px;margin:0 2px;white-space:nowrap;
+  }
+
+  /* divider note for slide ref */
+  .slideref{
+    font-family:var(--mono);font-size:11px;color:#9aa3ac;
+    letter-spacing:.08em;margin:0 0 4px;
+  }
+
+  footer{
+    margin-top:60px;padding-top:24px;border-top:2px solid var(--line);
+    font-size:13px;color:var(--ink-soft);text-align:center;
+  }
+
+  /* ---------- PRINT ---------- */
+  @media print{
+    body{background:#fff;font-size:11.5pt;}
+    header.masthead{background:#2c3e50 !important;-webkit-print-color-adjust:exact;print-color-adjust:exact;}
+    nav.toc{break-inside:avoid;}
+    section{break-inside:auto;}
+    .sec-head,h3,h4{break-after:avoid;}
+    .box,table,.tbl-scroll{break-inside:avoid;}
+    thead th,.sec-num,.chip,.extra,.formula,.warn,.std{-webkit-print-color-adjust:exact;print-color-adjust:exact;}
+    a{color:inherit;text-decoration:none;}
+    .wrap{max-width:100%;}
+  }
+  @media (max-width:640px){
+    nav.toc ol{columns:1;}
+    header.masthead h1{font-size:26px;}
+    .sec-head{flex-wrap:wrap;}
+  }
+</style>
+</head>
+<body>
+
+<header class="masthead">
+  <div class="wrap">
+    <p class="eyebrow">Welding Inspection Technology · Destructive Testing</p>
+    <h1>Testing for Evaluation of Welded Joints<br>การทดสอบเพื่อประเมินรอยต่อเชื่อม</h1>
+    <p class="by">Sheet สรุปเนื้อหาประกอบ slide deck ของ <strong>Assoc.Prof.Dr.Bovornchok Poopat</strong><br>
+    King Mongkut's University of Technology Thonburi (KMUTT)</p>
+    <div class="scope">
+      <strong>ขอบเขต:</strong> เอกสารนี้สรุปการทดสอบเชิงทำลาย (Destructive Testing, DT) และคุณสมบัติเชิงกล/เคมีของรอยต่อเชื่อม
+      ครอบคลุม Tensile · Bend · Nick-break · Fracture Toughness · Hardness · Fatigue · Elevated-Temperature · Chemical Properties
+      เรียงตามลำดับ slide ทุกหน้า พร้อมเนื้อหาเสริมเชิงมาตรฐาน (AWS B4.0, ASTM, AWS D1.1) สำหรับผู้เรียน
+    </div>
+  </div>
+</header>
+
+<div class="wrap">
+
+<nav class="toc">
+  <h2>สารบัญ</h2>
+  <ol>
+    <li><a href="#s1">ภาพรวมการทดสอบ &amp; ประเภทคุณสมบัติ</a></li>
+    <li><a href="#s2">คุณสมบัติเชิงดึง (Tensile Properties)</a></li>
+    <li><a href="#s3">Stress–Strain Curve &amp; การหา Yield</a></li>
+    <li><a href="#s4">ชิ้นทดสอบดึงของรอยเชื่อม</a></li>
+    <li><a href="#s5">Fillet Weld Shear Test</a></li>
+    <li><a href="#s6">การทดสอบดัดโค้ง (Bend Test)</a></li>
+    <li><a href="#s7">Nick-Break Test</a></li>
+    <li><a href="#s8">Fracture Toughness</a></li>
+    <li><a href="#s9">Hardness Tests</a></li>
+    <li><a href="#s10">Fatigue Strength ของรอยต่อเชื่อม</a></li>
+    <li><a href="#s11">Elevated-Temperature Behavior (Creep)</a></li>
+    <li><a href="#s12">Chemical Properties &amp; Metallography</a></li>
+    <li><a href="#s13">สรุปเร็ว: ทดสอบอะไร เพื่อดูอะไร</a></li>
+  </ol>
+</nav>
+
+<!-- ============ SECTION 1 ============ -->
+<section id="s1">
+  <div class="sec-head"><span class="sec-num">01</span><h2>ภาพรวมการทดสอบ &amp; ประเภทคุณสมบัติ</h2></div>
+  <p class="slideref">SLIDE 1</p>
+
+  <p class="lead">การประเมินรอยต่อเชื่อมด้วยวิธี <strong>Destructive Testing (DT)</strong> คือการนำชิ้นงาน (หรือชิ้นทดสอบที่เชื่อมตามกระบวนการเดียวกัน) มาทำลายเพื่อวัดสมรรถนะเชิงกลและตรวจสอบคุณภาพภายในรอยเชื่อม ตรงข้ามกับ NDT ที่ไม่ทำลายชิ้นงาน</p>
+
+  <p>หัวข้อหลักของคุณสมบัติเชิงกลและการทดสอบเชิงทำลายที่ครอบคลุมใน deck นี้ ได้แก่:</p>
+  <ul>
+    <li><strong>Tensile Properties</strong> — Strength และ Ductility</li>
+    <li><strong>Fracture Toughness</strong> — ความต้านทานการแตกร้าว</li>
+    <li><strong>Fatigue Properties</strong> ของรอยต่อโครงสร้างที่เชื่อม</li>
+    <li><strong>Elevated Temperature Behavior</strong> — พฤติกรรมที่อุณหภูมิสูง (Creep)</li>
+    <li><strong>Chemical Properties of Metals</strong> — องค์ประกอบทางเคมีและความเชื่อมได้</li>
+  </ul>
+
+  <div class="box extra">
+    <p class="box-t">เนื้อหาเสริม — DT vs NDT ในงาน Inspection</p>
+    <p style="margin:0">ในงานจริง DT ใช้สำหรับ <strong>Welder Qualification (WPQ)</strong> และ <strong>Procedure Qualification (PQR)</strong> เป็นหลัก — เช่น AWS D1.1, ASME Section IX กำหนดให้ใช้ bend test / tensile test เป็นเกณฑ์ผ่าน ส่วน NDT (RT, UT, MT, PT, VT) ใช้ตรวจชิ้นงานผลิตจริงโดยไม่ทำลาย เพราะฉะนั้น DT ตอบคำถาม "กระบวนการ/ช่างคนนี้เชื่อมได้มาตรฐานไหม" ส่วน NDT ตอบ "ชิ้นงานชิ้นนี้มี defect ไหม"</p>
+  </div>
+</section>
+
+<!-- ============ SECTION 2 ============ -->
+<section id="s2">
+  <div class="sec-head"><span class="sec-num">02</span><h2>คุณสมบัติเชิงดึง (Tensile Properties)</h2></div>
+  <p class="slideref">SLIDE 2</p>
+
+  <h3>1. Tension Test — พารามิเตอร์ที่ได้</h3>
+  <ol>
+    <li><strong>Ultimate Tensile Strength (UTS)</strong> — ความเค้นสูงสุดที่วัสดุรับได้ (จุดสูงสุดของกราฟ)</li>
+    <li><strong>Yield Strength</strong> — ความเค้นที่วัสดุเริ่มเปลี่ยนรูปถาวร (plastic)</li>
+    <li><strong>Ductility</strong> — ความสามารถยืดตัวก่อนขาด</li>
+    <li><strong>Percent Elongation</strong> — % การยืดตัวเทียบ gage length เดิม</li>
+    <li><strong>Percent Reduction of Area</strong> — % พื้นที่หน้าตัดที่ลดลง ณ จุดขาด</li>
+    <li><strong>Modulus of Elasticity (E)</strong> — ความชันช่วงยืดหยุ่น (ความแข็งเกร็ง/stiffness)</li>
+    <li><strong>Proportional Limit</strong> — จุดสูงสุดที่ stress ยังเป็นสัดส่วนตรงกับ strain (กฎของ Hooke)</li>
+    <li><strong>Elastic Limit</strong> — จุดสูงสุดที่ยังคืนรูปได้เต็มที่เมื่อปลดโหลด</li>
+    <li><strong>Toughness</strong> — พลังงานที่ดูดซับได้ทั้งหมดก่อนขาด (พื้นที่ใต้กราฟ)</li>
+  </ol>
+
+  <h3>2. Bend Test</h3>
+  <p>การทดสอบดัดโค้งเพื่อประเมินความเหนียว (ductility) และความสมบูรณ์ของรอยเชื่อม (รายละเอียดในหัวข้อ 06)</p>
+
+  <h4>ตารางคุณสมบัติเชิงกลของโลหะบางชนิด (Mechanical Properties of Some Metals)</h4>
+  <div class="tbl-scroll">
+  <table>
+    <caption>ค่าโดยประมาณจาก slide — Yield / Tensile Strength (MPa) · Elongation · Hardness BHN</caption>
+    <thead>
+      <tr>
+        <th>Base Metal / Alloy</th>
+        <th class="num">Yield (MPa)</th>
+        <th class="num">Tensile (MPa)</th>
+        <th class="num">Elong. % (50mm)</th>
+        <th class="num">Hardness BHN</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr><td>Aluminum</td><td class="num">34.5</td><td class="num">89.6</td><td class="num">35</td><td class="num">23</td></tr>
+      <tr><td>Copper (deoxidized)</td><td class="num">68.9</td><td class="num">227.5</td><td class="num">40</td><td class="num">30</td></tr>
+      <tr><td>Iron, cast</td><td class="num">—</td><td class="num">172.4</td><td class="num">0.5</td><td class="num">180</td></tr>
+      <tr><td>Iron, wrought</td><td class="num">186.1</td><td class="num">275.8</td><td class="num">25</td><td class="num">100</td></tr>
+      <tr><td>Steel, low alloy</td><td class="num">344.7</td><td class="num">517.1</td><td class="num">28</td><td class="num">170</td></tr>
+      <tr><td>Steel, high carbon</td><td class="num">620.5</td><td class="num">965.2</td><td class="num">20</td><td class="num">310</td></tr>
+      <tr><td>Steel, low carbon</td><td class="num">218.2</td><td class="num">413.6</td><td class="num">35</td><td class="num">201</td></tr>
+      <tr><td>Steel, manganese (14 Mn)</td><td class="num">517.1</td><td class="num">813.5</td><td class="num">22</td><td class="num">200</td></tr>
+      <tr><td>Steel, medium carbon</td><td class="num">358.5</td><td class="num">599.8</td><td class="num">24</td><td class="num">170</td></tr>
+      <tr><td>Steel, stainless (austenitic)</td><td class="num">275.8</td><td class="num">620.5</td><td class="num">23</td><td class="num">160</td></tr>
+      <tr><td>Titanium</td><td class="num">275.8</td><td class="num">413.6</td><td class="num">28</td><td class="num">—</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <div class="box formula">
+    <p class="box-t">สูตรพื้นฐานของ Tension Test</p>
+    <div class="eq">σ = P / A₀</div> &nbsp;
+    <div class="eq">ε = ΔL / L₀</div> &nbsp;
+    <div class="eq">E = σ / ε &nbsp;(ช่วง elastic)</div>
+    <p class="where"><code>σ</code> = engineering stress · <code>P</code> = load · <code>A₀</code> = พื้นที่หน้าตัดเดิม · <code>ε</code> = strain · <code>L₀</code> = gage length เดิม · <code>E</code> = Modulus of Elasticity</p>
+  </div>
+</section>
+
+<!-- ============ SECTION 3 ============ -->
+<section id="s3">
+  <div class="sec-head"><span class="sec-num">03</span><h2>Stress–Strain Curve &amp; การหา Yield</h2></div>
+  <p class="slideref">SLIDE 3–5</p>
+
+  <h3>Typical Stress–Strain Curve for Mild Steel</h3>
+  <p>เหล็กกล้าคาร์บอนต่ำ (mild steel) แสดงพฤติกรรม yield ที่ชัดเจน โดยมีจุดสำคัญบนกราฟ:</p>
+  <ul>
+    <li><strong>Upper Yield Point</strong> — จุด yield บน (จุด A)</li>
+    <li><strong>Lower Yield Point</strong> — จุด yield ล่าง ที่ stress ตกลงและคงที่ชั่วครู่</li>
+    <li><strong>Yield Point Elongation</strong> — ช่วงยืดตัวที่ stress แทบไม่เพิ่ม (Lüders band)</li>
+    <li><strong>Uniform Elongation</strong> — ยืดตัวสม่ำเสมอทั่วทั้งชิ้นจนถึง Maximum Load</li>
+    <li><strong>Maximum Load</strong> — จุดสูงสุด = UTS เริ่มเกิดคอคอด (necking)</li>
+    <li><strong>Total Elongation</strong> — การยืดตัวรวมทั้งหมดจนขาด</li>
+  </ul>
+
+  <h3>True vs Engineering Stress–Strain</h3>
+  <ul>
+    <li><strong>Engineering stress (σ = P/A₀)</strong> ใช้พื้นที่หน้าตัด <em>เดิม</em> — กราฟจะโค้งลงหลัง necking เพราะหารด้วยพื้นที่ที่ใหญ่กว่าจริง</li>
+    <li><strong>True stress (σ = P/A_instantaneous)</strong> ใช้พื้นที่หน้าตัด <em>ขณะนั้น</em> — กราฟไต่ขึ้นตลอดจนขาด เพราะพื้นที่จริงเล็กลงเรื่อย ๆ</li>
+  </ul>
+
+  <h3>การหา Yield Strength ด้วย Offset Method</h3>
+  <p>วัสดุที่ไม่มีจุด yield ชัดเจน (less ductile / high-strength steel, aluminum) ใช้วิธี <strong>0.2% Offset</strong>:</p>
+  <ol>
+    <li>ลากเส้นขนานกับช่วง elastic ของกราฟ</li>
+    <li>เลื่อนเส้นนั้นไปทางขวาที่ strain = 0.002 (0.2%)</li>
+    <li>จุดที่เส้น offset ตัดกับกราฟ คือ <strong>Offset Yield Strength</strong></li>
+  </ol>
+
+  <div class="box extra">
+    <p class="box-t">เนื้อหาเสริม — โซนบนกราฟ &amp; ค่าที่ inspector ควรอ่านได้</p>
+    <p style="margin:0 0 6px">กราฟ engineering แบ่งเป็น 2 โซนหลัก: <span class="chip">Uniform Elongation</span> (ก่อนจุดสูงสุด) และ <span class="chip">Necking Elongation</span> (หลังจุดสูงสุดจนขาด) ลำดับค่าจุดสำคัญจากต่ำไปสูง: Proportional Limit → Elastic Limit → Yield → UTS → Fracture Stress</p>
+  </div>
+
+  <h4>เปรียบเทียบเหล็กโครงสร้าง (Nominal Stress–Strain)</h4>
+  <p>กราฟเปรียบเทียบเหล็กก่อสร้าง 3 กลุ่มจาก slide:</p>
+  <div class="tbl-scroll">
+  <table>
+    <thead>
+      <tr><th>กลุ่มเหล็ก ASTM</th><th>ระดับ Strength</th><th>ลักษณะเด่น</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>ASTM A514, A517</td><td>~100 ksi (≈700 MPa)</td><td>Quenched &amp; tempered, strength สูงสุด, ductility ต่ำกว่ากลุ่มอื่น</td></tr>
+      <tr><td>ASTM A242, A588</td><td>~60–70 ksi (≈400–500 MPa)</td><td>เหล็ก weathering / low-alloy, strength ปานกลาง</td></tr>
+      <tr><td>ASTM A36</td><td>~36 ksi yield (≈250 MPa)</td><td>เหล็กโครงสร้างทั่วไป, yield point ชัด, ductility สูง</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <div class="box std">
+    <p class="box-t">มาตรฐานอ้างอิง</p>
+    <p style="margin:0"><strong>ASTM E8 / E8M</strong> — Standard Test Methods for Tension Testing of Metallic Materials กำหนดรูปทรงชิ้นทดสอบ อัตราการดึง และวิธีคำนวณ ส่วน offset 0.2% เป็นค่ามาตรฐานที่ใช้กันทั่วไป (บางสเปกใช้ 0.5% extension under load)</p>
+  </div>
+</section>
+
+<!-- ============ SECTION 4 ============ -->
+<section id="s4">
+  <div class="sec-head"><span class="sec-num">04</span><h2>ชิ้นทดสอบดึงของรอยเชื่อม</h2></div>
+  <p class="slideref">SLIDE 6–7</p>
+
+  <h3>Tensile Testing Apparatus</h3>
+  <p>เครื่องทดสอบแรงดึง (Universal Testing Machine, UTM) จับชิ้นทดสอบด้วย grip แล้วดึงด้วยอัตราคงที่ พร้อมวัดแรงและการยืดตัวเพื่อสร้างกราฟ load–extension</p>
+
+  <h3>ประเภทชิ้นทดสอบดึงของรอยเชื่อม</h3>
+  <ul>
+    <li><strong>Longitudinal Weld Specimen</strong> — แนวเชื่อมขนานกับทิศแรงดึง (ทดสอบทั้งเนื้อเชื่อม + เนื้อโลหะฐานพร้อมกัน)</li>
+    <li><strong>Transverse Weld Specimen</strong> — แนวเชื่อมตั้งฉากกับทิศแรงดึง (แรงผ่านขวางรอยเชื่อม นิยมใช้ใน qualification)</li>
+    <li><strong>All-Weld-Metal Specimen</strong> — ชิ้นกลม กลึงจากเนื้อเชื่อมล้วน เพื่อวัดคุณสมบัติของ weld metal เพียว ๆ</li>
+    <li><strong>Round Specimen</strong> — เส้นผ่านศูนย์กลางขึ้นกับความหนา (T) ของชิ้นงาน</li>
+  </ul>
+  <p>ทั้ง plate-type specimen ทั้งสองแบบมีมิติเหมือนกัน (W = width, C, t = thickness, overall length, gage length ตามที่ระบุ)</p>
+
+  <h3>Tensile Specimen with Reduced Section</h3>
+  <p>ชิ้นทดสอบมี <strong>reduced section (คอคอดตรงกลาง)</strong> เพื่อบังคับให้การขาดเกิดในบริเวณ gage length ที่ควบคุม ไม่ใช่บริเวณ grip</p>
+
+  <div class="box extra">
+    <p class="box-t">เนื้อหาเสริม — เกณฑ์ผ่าน Transverse Tensile (D1.1)</p>
+    <p style="margin:0">ใน reduced-section transverse tension test ตาม AWS D1.1 ชิ้นทดสอบต้อง <strong>มี tensile strength ≥ minimum specified ของ base metal</strong> หาก base metal ทั้งสองต่างเกรดกัน ให้ใช้ค่าต่ำกว่าเป็นเกณฑ์ การขาดอาจเกิดในเนื้อฐาน เนื้อเชื่อม หรือ HAZ ก็ได้ ตราบใดที่ค่ายังผ่านเกณฑ์ strength</p>
+  </div>
+</section>
+
+<!-- ============ SECTION 5 ============ -->
+<section id="s5">
+  <div class="sec-head"><span class="sec-num">05</span><h2>Fillet Weld Shear Test</h2></div>
+  <p class="slideref">SLIDE 7–8</p>
+
+  <h3>Longitudinal vs Transverse Fillet Weld Shear</h3>
+  <ul>
+    <li><strong>(A) Longitudinal Shear</strong> — แนวรอยเชื่อมขนานกับทิศแรง ความเค้นเฉือนเกิดตามแนวยาวของรอยเชื่อม</li>
+    <li><strong>(B) Transverse Shear</strong> — แนวรอยเชื่อมตั้งฉากกับทิศแรง</li>
+  </ul>
+
+  <div class="box formula">
+    <p class="box-t">การหา Shear Strength ของ Fillet Weld</p>
+    <div class="eq">τ = P / (ℓ × a)</div>
+    <p class="where"><code>τ</code> = shear strength ของรอยเชื่อม · <code>P</code> = load (แรงที่ทำให้ขาด) · <code>ℓ</code> = ความยาวรวมของ fillet weld ที่รับแรงเฉือน · <code>a</code> = theoretical throat dimension (ระยะคอคอดทางทฤษฎี)</p>
+  </div>
+
+  <p><strong>Theoretical Throat</strong> คือระยะตั้งฉากจากมุมรากของ fillet ไปยังหน้าด้านนอกของรอยเชื่อม (สำหรับ fillet ขาเท่า a ≈ 0.707 × leg size)</p>
+
+  <h3>ขั้นตอนเตรียมชิ้นทดสอบ Longitudinal Fillet Weld Shear</h3>
+  <ol>
+    <li><strong>Step 1: Deposit Welds "S"</strong> — เชื่อม fillet ขนาด S ตามที่กำหนด ความยาวประมาณ 250 mm (10 in.) ต่อด้าน</li>
+    <li><strong>Step 2: Machine Groove in Base Plate</strong> — กัดร่องในแผ่นฐาน (ลึกไม่เกิน 13 mm / 0.5 in.) เพื่อบังคับให้แรงเฉือนผ่านรอยเชื่อม</li>
+    <li><strong>Step 3: Tack Two Pieces</strong> — Tack weld ทั้งสองด้านที่ระยะห่าง (pitch) 3 in. (76 mm) ตามที่กำหนด</li>
+  </ol>
+  <p>ตารางมิติในslide ระบุความสัมพันธ์ระหว่าง S (ขนาด fillet), T₁, T₂ (ความหนาแผ่น), W, B, C ตามขนาด fillet ตั้งแต่ 1/8" ถึง 1" (สำหรับชิ้น 7 in. อาจต้องลดความกว้างเหลือ 3 in. เพื่อให้เข้า jaw ของเครื่องทดสอบได้)</p>
+</section>
+
+<!-- ============ SECTION 6 ============ -->
+<section id="s6">
+  <div class="sec-head"><span class="sec-num">06</span><h2>การทดสอบดัดโค้ง (Bend Test)</h2></div>
+  <p class="slideref">SLIDE 9–11</p>
+
+  <p class="lead">Bend test ประเมิน <strong>ความเหนียว (ductility)</strong> และ <strong>ความสมบูรณ์ของการหลอมละลาย (soundness)</strong> ของรอยเชื่อม โดยดัดชิ้นทดสอบให้โค้งแล้วตรวจหารอยแตกที่ผิวด้านนอก (tension side)</p>
+
+  <h3>ประเภทของ Jig</h3>
+  <ul>
+    <li><strong>(A) Guided Bend Test Jig</strong> — ใช้ plunger กดชิ้นทดสอบลงระหว่าง shoulder/roller รัศมีการดัดกำหนดด้วยขนาด plunger; ระยะเปิด = 2A + 2(T + 1/16 in.)</li>
+    <li><strong>(B) Wrap-Around Bend Test Jig</strong> — ยึดปลายข้างหนึ่งด้วย clamp แล้วม้วนชิ้นทดสอบรอบ roller (T + 1/16 in.); roller min. 3/4 in. (19 mm)</li>
+  </ul>
+  <p>(T = ความหนาชิ้นทดสอบ)</p>
+
+  <h3>ทิศทางการดัด (จาก Weld Joint)</h3>
+  <p>การกระจายความเค้นเป็นแบบ <strong>Triaxial</strong> — ความเค้นในแกน X และ Z เกิดจากการยืดตัวไม่สม่ำเสมอของอิลิเมนต์ในทิศแรงที่กระทำ (แกน Y)</p>
+  <div class="tbl-scroll">
+  <table>
+    <thead>
+      <tr><th>ชนิดการดัด</th><th>ด้านที่รับแรงดึง (ตรวจหารอยแตก)</th><th>เหมาะกับ</th></tr>
+    </thead>
+    <tbody>
+      <tr><td><strong>Face Bend</strong></td><td>ผิวหน้าของรอยเชื่อม (weld face) อยู่ด้านนอกโค้ง</td><td>แผ่นบาง, ตรวจ defect ผิวหน้า</td></tr>
+      <tr><td><strong>Root Bend</strong></td><td>ผิวรากของรอยเชื่อม (weld root) อยู่ด้านนอกโค้ง</td><td>แผ่นบาง, ตรวจการหลอมที่ราก (root fusion / penetration)</td></tr>
+      <tr><td><strong>Side Bend</strong></td><td>ภาคตัดขวาง (cross-section) อยู่ด้านนอกโค้ง</td><td>แผ่นหนา, ตรวจ defect ตลอดความหนา (เช่น lack of fusion ระหว่าง pass)</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <h3>ชิ้นทดสอบดัด</h3>
+  <ul>
+    <li><strong>Transverse Weld Bend Specimen</strong> — แนวเชื่อมตั้งฉากกับแกนยาวชิ้นทดสอบ (ดัดให้รอยเชื่อมอยู่ตรงโค้ง)</li>
+    <li><strong>Longitudinal Bend Specimen</strong> — แนวเชื่อมขนานกับแกนยาว ใช้เมื่อ base metal กับ weld metal มี strength ต่างกันมาก</li>
+  </ul>
+
+  <div class="box extra">
+    <p class="box-t">เนื้อหาเสริม — เกณฑ์ Acceptance ของ Bend Test (AWS D1.1)</p>
+    <p style="margin:0">ผิวด้านนอกที่รับแรงดึง <strong>ต้องไม่มีรอยแตก (discontinuity) ที่มีมิติใด ๆ เกิน 1/8 in. (3 mm)</strong> วัดในทิศทางใดก็ตาม และผลรวมของรอยที่มีขนาด > 1/32 in. (1 mm) ต้องไม่เกิน 3/8 in. (10 mm) รอยแตกที่มุม (corner crack) มักได้รับการยกเว้นหากเกิดจาก inclusion ที่มองเห็นได้ มุมดัด (bend angle) มาตรฐานคือ 180° รอบ plunger รัศมีตามเกรดวัสดุ</p>
+  </div>
+</section>
+
+<!-- ============ SECTION 7 ============ -->
+<section id="s7">
+  <div class="sec-head"><span class="sec-num">07</span><h2>Nick-Break Test</h2></div>
+  <p class="slideref">SLIDE 12</p>
+
+  <p class="lead">Nick-break test ใช้หักรอยเชื่อมให้แตกตามภาคตัดขวาง เพื่อ <strong>เปิดดูความสมบูรณ์ภายในรอยเชื่อม</strong> ว่ามี porosity, slag inclusion, incomplete fusion หรือ penetration ไม่สมบูรณ์หรือไม่</p>
+
+  <h3>Nick Break Specimen</h3>
+  <ul>
+    <li>บากร่อง (notch) ที่ขอบทั้งสองข้างของรอยเชื่อม (ลึกประมาณ 1/16 in. / 1.5 mm, กว้างประมาณ 1/8 in. / 3 mm)</li>
+    <li>ความยาวชิ้นทดสอบขั้นต่ำ 3/4 in. (MIN) ในส่วนรอยเชื่อม</li>
+    <li>หักชิ้นทดสอบให้แตกผ่านรอยเชื่อม แล้วตรวจหน้าตัดที่เปิดออก</li>
+    <li>มี optional nick-break specimen สำหรับงานเชื่อม mechanized/semi-automatic</li>
+  </ul>
+  <p style="font-size:14px;color:var(--ink-soft)">มาตรฐานอ้างอิงบน slide: <strong>ANSI/AWS B4.0-92</strong> (Standard Methods for Mechanical Testing of Welds)</p>
+
+  <h3>Evaluation of Nick-Break Specimen — เกณฑ์ยอมรับ</h3>
+  <p>เมื่อหักเปิดแล้ว ตรวจ defect บนหน้าตัด โดยเกณฑ์ทั่วไป (ตาม slide):</p>
+  <div class="box warn">
+    <p class="box-t">เกณฑ์ Discontinuity ที่ยอมรับได้</p>
+    <ul style="margin:0">
+      <li><strong>Maximum Depth (porosity/inclusion) ≤ 1/32 in. (0.79 mm)</strong></li>
+      <li><strong>Maximum Length ≤ 1/8 in. (3.17 mm) หรือ ½ × Wall Thickness</strong></li>
+      <li>รอยพรุน (pore) ต้องห่างกัน <strong>อย่างน้อย 1/2 in. (12.7 mm) Minimum</strong> ระหว่างจุด</li>
+    </ul>
+  </div>
+
+  <div class="box extra">
+    <p class="box-t">เนื้อหาเสริม — Nick-break ในงานท่อ</p>
+    <p style="margin:0">Nick-break เป็นการทดสอบหลักใน <strong>API 1104</strong> (งานเชื่อมท่อส่งน้ำมัน/ก๊าซ) สำหรับ welder qualification ข้อดีคือทำง่าย ราคาถูก เห็น internal defect ได้ตรง ๆ โดยไม่ต้องใช้เครื่องมือซับซ้อน เหมาะกับงานภาคสนาม — ตรงกับสายงานท่อ DI/steel pipe ที่คุณดูแลใน กปน. ได้ดี (ใช้คู่กับ root/face bend เป็นชุด qualification)</p>
+  </div>
+</section>
+
+<!-- ============ SECTION 8 ============ -->
+<section id="s8">
+  <div class="sec-head"><span class="sec-num">08</span><h2>Fracture Toughness</h2></div>
+  <p class="slideref">SLIDE 13–17</p>
+
+  <p class="lead">Fracture Toughness = ความสามารถของวัสดุในการ <strong>ต้านทานการขยายตัวของรอยร้าว</strong> โดยเฉพาะเมื่อมี notch/crack อยู่แล้ว สำคัญมากกับโครงสร้างที่รับโหลดวิกฤตและทำงานที่อุณหภูมิต่ำ</p>
+
+  <p>วิธีทดสอบหลัก 3 แบบ:</p>
+  <ul>
+    <li><strong>Charpy V-Notch Impact Test</strong></li>
+    <li><strong>Plane Strain Fracture Toughness Test</strong></li>
+    <li><strong>Drop Weight Test</strong></li>
+  </ul>
+
+  <h3>Charpy V-Notch (CVN) Impact Test</h3>
+  <p>ชิ้นทดสอบมาตรฐาน (จาก slide):</p>
+  <ul>
+    <li>ขนาด <span class="chip">10 × 10 mm</span> หน้าตัด, ยาว <span class="chip">55 mm</span> (2.165 in.)</li>
+    <li>V-notch มุม <strong>45° ± 1°</strong>, ลึก 2 mm, รัศมีก้น notch <strong>R = 0.25 mm (0.010 in.)</strong></li>
+    <li>ตำแหน่ง notch อยู่กึ่งกลางชิ้น</li>
+  </ul>
+  <p><strong>หลักการ:</strong> ลูกตุ้ม (pendulum) เหวี่ยงกระแทกชิ้นทดสอบที่วางบน anvil ด้านตรงข้าม notch พลังงานที่ดูดซับ (อ่านจากความสูงที่ลูกตุ้มแกว่งขึ้นต่อ) = ค่าความเหนียว (วัดเป็น J หรือ ft-lb)</p>
+
+  <h3>Transition Temperature (สำคัญมาก)</h3>
+  <p>เหล็ก BCC (carbon steel) มีพฤติกรรมเปลี่ยนจาก <strong>เหนียว (ductile) → เปราะ (brittle)</strong> เมื่ออุณหภูมิลดลง — เรียก <strong>Ductile-to-Brittle Transition Temperature (DBTT)</strong></p>
+  <p>วิธีกำหนด Transition Temperature จากกราฟ (slide):</p>
+  <div class="tbl-scroll">
+  <table>
+    <thead><tr><th>เกณฑ์ (Criterion)</th><th>นิยาม</th></tr></thead>
+    <tbody>
+      <tr><td><strong>Energy Transition</strong></td><td>อุณหภูมิที่พลังงานดูดซับถึงค่าที่กำหนด (เช่น 15 ft-lb / 20 J)</td></tr>
+      <tr><td><strong>Fracture Appearance Transition (FATT)</strong></td><td>อุณหภูมิที่หน้าแตกเป็น 50% shear / 50% cleavage</td></tr>
+      <tr><td><strong>Lateral Expansion / Initial Ductility</strong></td><td>อุณหภูมิที่การขยายตัวด้านข้างถึงค่าที่กำหนด</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <h3>Brittle vs Ductile Failure (ลักษณะหน้าแตก)</h3>
+  <ul>
+    <li><strong>Brittle (Cleavage)</strong> — หน้าแตกเรียบ มันวาว เป็นผลึก (granular/shiny) แตกฉับพลัน ไม่มีการเปลี่ยนรูป</li>
+    <li><strong>Ductile (Shear)</strong> — หน้าแตกด้าน เป็นเส้นใย (fibrous/dull) มีการเปลี่ยนรูป + lateral expansion ก่อนขาด</li>
+  </ul>
+
+  <h3>Plane Strain Fracture Toughness (K<sub>IC</sub>)</h3>
+  <p>ใช้ <strong>Compact Tension (CT) Specimen</strong> ที่มี starter notch + fatigue pre-crack เพื่อหาค่า K<sub>IC</sub> ในเนื้อเชื่อม</p>
+  <p>เงื่อนไขชิ้นทดสอบ (จาก slide, อ้าง <strong>ASTM E399</strong>):</p>
+  <ul>
+    <li>มิติ a (crack length), B (thickness = W/2), W ต้องเป็นไปตาม ASTM E399</li>
+    <li>ผิวที่ทำเครื่องหมาย A ต้องตั้งฉาก/ขนานภายใน 0.002 W (TIR)</li>
+    <li>ปลาย crack starter ต้องห่างจากขอบบน-ล่างเท่ากันภายใน 0.005 W</li>
+    <li>ใช้ knife edge ติด clip gage ที่ปาก crack เพื่อวัดการเปิด (CMOD)</li>
+  </ul>
+
+  <h3>Drop Weight Test (NDT)</h3>
+  <p>หาค่า <strong>Nil-Ductility Transition temperature (NDT)</strong> = อุณหภูมิสูงสุดที่ชิ้นทดสอบยังแตกแบบเปราะ จากภาพ break/no-break ใน slide:</p>
+  <ul>
+    <li><strong>NDT − 10°F (6°C)</strong> และ <strong>NDT</strong> → ยังแตก (break)</li>
+    <li><strong>NDT + 20°F (11°C)</strong> และ <strong>NDT + 30°F (17°C)</strong> → ไม่แตก (no break)</li>
+  </ul>
+
+  <div class="box extra">
+    <p class="box-t">เนื้อหาเสริม — ทำไม CVN สำคัญกับงาน Inspection</p>
+    <p style="margin:0">โค้ด ASME, AWS D1.1, API กำหนดค่า CVN ขั้นต่ำ (เช่น 20 J ที่อุณหภูมิใช้งานออกแบบ) สำหรับโครงสร้างวิกฤต ตำแหน่งวาง notch ใน weld qualification ต้องเจาะจง: <span class="chip">WM</span> (weld metal centerline), <span class="chip">FL</span> (fusion line), <span class="chip">FL+2mm</span>, <span class="chip">FL+5mm</span> ใน HAZ — เพราะ HAZ มักเป็นจุดที่ toughness ต่ำสุดจากผลของ thermal cycle</p>
+  </div>
+</section>
+
+<!-- ============ SECTION 9 ============ -->
+<section id="s9">
+  <div class="sec-head"><span class="sec-num">09</span><h2>Hardness Tests</h2></div>
+  <p class="slideref">SLIDE 18–21</p>
+
+  <p class="lead">Hardness = ความต้านทานการกดเป็นรอย (indentation) ใช้ประเมินคุณภาพ HAZ, ตรวจ over-hardening (เสี่ยงแตกร้าว) และประมาณ tensile strength คร่าว ๆ</p>
+
+  <h3>วิธีทดสอบความแข็ง (Indenter &amp; รอยกด)</h3>
+  <div class="tbl-scroll">
+  <table>
+    <thead><tr><th>Test</th><th>Indenter</th><th>ลักษณะรอยกด</th></tr></thead>
+    <tbody>
+      <tr><td><strong>Brinell (HB)</strong></td><td>ลูกบอลเหล็ก/tungsten carbide Ø 10 mm</td><td>รอยกลม (วัดเส้นผ่านศูนย์กลาง)</td></tr>
+      <tr><td><strong>Vickers (HV)</strong></td><td>พีระมิดเพชรฐานสี่เหลี่ยม</td><td>รอยสี่เหลี่ยมจัตุรัส (วัดเส้นทแยงมุม)</td></tr>
+      <tr><td><strong>Knoop (HK)</strong> microhardness</td><td>พีระมิดเพชรเรียวยาว</td><td>รอยรูปว่าว/ขนมเปียกปูนยาว</td></tr>
+      <tr><td><strong>Rockwell A/B/D</strong></td><td>กรวยเพชร (Diamond cone, Brale)</td><td>รอยกรวย</td></tr>
+      <tr><td><strong>Rockwell B/F/G</strong></td><td>ลูกบอลเหล็ก Ø 1/16 in.</td><td>รอยกลม</td></tr>
+      <tr><td><strong>Rockwell E</strong></td><td>ลูกบอลเหล็ก Ø 1/8 in.</td><td>รอยกลม</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <h3>Rockwell Diamond Brale Indenter</h3>
+  <ul>
+    <li>กรวยเพชรมุม <strong>120°</strong>, ปลายมนรัศมี <strong>0.2 mm R</strong></li>
+    <li>ใช้กับ Rockwell scale A, C, D (วัสดุแข็ง)</li>
+  </ul>
+
+  <h3>Micro-hardness (Knoop vs Vickers)</h3>
+  <p>ใช้แรงกดต่ำ (100–3000 gf) สำหรับวัดความแข็งเฉพาะจุด เช่น แต่ละเฟส/แต่ละโซนใน HAZ; ยิ่งแรงมาก รอยยิ่งใหญ่ — Knoop ให้รอยเรียวยาว เหมาะวัดชั้นบาง/เคลือบผิว ส่วน Vickers ให้รอยสี่เหลี่ยมเหมาะวัดทั่วไป</p>
+
+  <h3>Hardness Conversion</h3>
+  <p>slide มีตารางแปลงค่าโดยประมาณระหว่าง scale (Rockwell B/C ↔ Vickers ↔ Brinell ↔ Knoop ↔ Rockwell Superficial) แยกตาราง <strong>Nonaustenitic steels</strong> และ <strong>Austenitic steels</strong> — และมีคอลัมน์ประมาณ <strong>Tensile Strength (ksi/MPa)</strong> จากค่าความแข็งด้วย</p>
+  <div class="box warn">
+    <p class="box-t">ข้อควรระวัง</p>
+    <p style="margin:0">ตารางแปลงค่าเป็นเพียง <strong>ค่าประมาณ</strong> และขึ้นกับชนิดวัสดุ (austenitic ใช้ตารางคนละชุดกับ nonaustenitic) อย่านำไปใช้แทนการทดสอบจริงในงานที่ต้องการความแม่นยำ การประมาณ tensile จาก hardness ใช้ได้เฉพาะกับเหล็กกลุ่มที่ตารางครอบคลุมเท่านั้น</p>
+  </div>
+
+  <h3>Hardness Traverse ของรอยต่อ Double-V Groove</h3>
+  <p>การวัดความแข็งเป็นแนว (traverse) ข้ามรอยเชื่อมเพื่อ map ความแข็งในแต่ละโซน:</p>
+  <ul>
+    <li><strong>Near-Surface Traverse</strong> — แนวใกล้ผิว</li>
+    <li><strong>Quarter-Thickness Traverse</strong> — แนวที่ระดับ 1/4 ความหนา</li>
+    <li><strong>Center / Weld Center Line Traverse</strong> — แนวกึ่งกลางความหนา / ตามแกนรอยเชื่อม</li>
+  </ul>
+  <p>แต่ละแนววัดผ่าน base metal → HAZ → weld metal → HAZ → base metal เพื่อหาจุดที่แข็งผิดปกติ</p>
+
+  <div class="box extra">
+    <p class="box-t">เนื้อหาเสริม — Hardness limit ใน sour service</p>
+    <p style="margin:0">งานท่อ/ถังที่สัมผัส H₂S (sour service ตาม <strong>NACE MR0175 / ISO 15156</strong>) จำกัดความแข็งสูงสุดของ weld + HAZ ไว้ที่ <strong>248 HV10 (≈22 HRC)</strong> เพื่อป้องกัน Sulfide Stress Cracking (SSC) — ดังนั้น hardness survey จึงเป็น acceptance test สำคัญ ไม่ใช่แค่ข้อมูลประกอบ</p>
+  </div>
+</section>
+
+<!-- ============ SECTION 10 ============ -->
+<section id="s10">
+  <div class="sec-head"><span class="sec-num">10</span><h2>Fatigue Strength ของรอยต่อเชื่อม</h2></div>
+  <p class="slideref">SLIDE 21–23</p>
+
+  <p class="lead">Fatigue = การวิบัติจากโหลดซ้ำ ๆ (cyclic) ที่ระดับ stress <strong>ต่ำกว่า</strong> static strength มาก รอยเชื่อมเป็นจุดอ่อนด้าน fatigue เพราะมี stress concentration (toe, root, undercut) และ residual stress</p>
+
+  <h3>S–N Curve (Stress vs Number of cycles)</h3>
+  <ul>
+    <li>แกน Y = stress range, แกน X = จำนวนรอบจนวิบัติ (log scale)</li>
+    <li><strong>Endurance / Fatigue Limit</strong> — ระดับ stress ที่ต่ำกว่านี้ เหล็กจะอยู่ได้ "ไม่จำกัดรอบ" (เส้นกราฟแบนราบ) — เป็นลักษณะเฉพาะของ <strong>เหล็กกล้า (steel)</strong></li>
+    <li><strong>อะลูมิเนียม (2014-T6)</strong> — <em>ไม่มี</em> endurance limit ชัดเจน กราฟลาดลงเรื่อย ๆ ต้องออกแบบที่อายุจำนวนรอบที่กำหนด</li>
+    <li><strong>Scatter Band</strong> — ข้อมูล fatigue กระจายตัวมาก ต้องใช้แถบความเชื่อมั่น</li>
+  </ul>
+
+  <h3>ปัจจัยที่มีผลต่อ Fatigue</h3>
+  <h4>1. ความคมของ Notch (Notch Sharpness)</h4>
+  <p>รัศมี notch ยิ่งเล็ก (คมมาก) → stress concentration ยิ่งสูง → fatigue strength ยิ่งต่ำ จาก slide เทียบ R = 3.85", 1.00", 0.25", 0.5" จนถึง 90° V-notch (คมสุด แย่สุด)</p>
+
+  <h4>2. สภาพผิว (Surface Finish)</h4>
+  <p>เรียงจาก fatigue strength สูง → ต่ำ (% of endurance strength):</p>
+  <ol>
+    <li>Mirror Polished (สูงสุด ~100%)</li>
+    <li>Polished</li>
+    <li>Machined</li>
+    <li>Sharp Circular Notch</li>
+    <li>With Mill Scale</li>
+    <li>Under Ordinary Water (corrosion)</li>
+    <li>Under Salt Water (ต่ำสุด)</li>
+  </ol>
+  <p>ยิ่ง strength ของเหล็กสูง (UTS สูง) ผลกระทบจากผิวหยาบ/กัดกร่อนยิ่งรุนแรง</p>
+
+  <h4>3. Minimum Stress &amp; ชนิดเหล็ก</h4>
+  <ul>
+    <li><strong>Effect of Minimum Stress</strong> — เปรียบเทียบ welded girder กับ cover-plated beam ที่ S<sub>min</sub> ต่าง ๆ (−6, 2, 10); cover-plated beam มี fatigue ต่ำกว่าเพราะมี attachment ที่ปลาย cover plate เป็น stress raiser</li>
+    <li><strong>Effect of Type of Steel</strong> — A-36, A-441, A-514 ให้ stress range–cycle life ใกล้เคียงกันอย่างน่าสนใจ → <strong>fatigue ของรอยต่อเชื่อมขึ้นกับ "รายละเอียดรอยต่อ (joint detail/geometry)" มากกว่าเกรดเหล็ก</strong></li>
+  </ul>
+
+  <div class="box extra">
+    <p class="box-t">เนื้อหาเสริม — หลักการออกแบบ fatigue สมัยใหม่</p>
+    <p style="margin:0">โค้ดปัจจุบัน (AWS D1.1 Fatigue, Eurocode 3, IIW) จัดรอยต่อเชื่อมเป็น <strong>"detail categories"</strong> ตาม geometry แต่ละ category มี S–N curve เฉพาะ สอดคล้องกับข้อสรุปใน slide ว่า geometry สำคัญกว่าเกรดเหล็ก วิธีเพิ่มอายุ fatigue: grinding weld toe, TIG dressing, peening, ลด undercut/misalignment เพื่อลด stress concentration</p>
+  </div>
+</section>
+
+<!-- ============ SECTION 11 ============ -->
+<section id="s11">
+  <div class="sec-head"><span class="sec-num">11</span><h2>Elevated-Temperature Behavior (Creep)</h2></div>
+  <p class="slideref">SLIDE 24–25</p>
+
+  <p class="lead"><strong>Creep</strong> = การเปลี่ยนรูปถาวรอย่างช้า ๆ ภายใต้ stress คงที่ที่อุณหภูมิสูง (โดยทั่วไป > 0.4 × melting point สัมบูรณ์) สำคัญกับ boiler, pressure vessel, ท่อไอน้ำ, กังหัน</p>
+
+  <h3>Creep Rupture Elongation Curve — 3 ระยะ</h3>
+  <ol>
+    <li><strong>First Stage (Primary creep)</strong> — อัตรา creep สูงตอนแรกแล้วลดลง (strain hardening เด่น)</li>
+    <li><strong>Second Stage (Secondary / Steady-state creep)</strong> — อัตรา creep คงที่ต่ำสุด (ช่วงที่ใช้ออกแบบ) สมดุลระหว่าง hardening กับ recovery</li>
+    <li><strong>Third Stage (Tertiary creep)</strong> — อัตรา creep เร่งขึ้นจนถึง <strong>Rupture</strong> (เกิด necking + void)</li>
+  </ol>
+
+  <h3>Rupture Data ที่หลายอุณหภูมิ</h3>
+  <ul>
+    <li>กราฟ log stress vs log time-to-rupture เป็นเส้นตรงลาดลง</li>
+    <li>อุณหภูมิยิ่งสูง (T₁ &lt; T₂ &lt; T₃) → เวลาจน rupture ที่ stress เดียวกันยิ่งสั้น (เส้นเลื่อนลง)</li>
+  </ul>
+
+  <h3>Effect of Metallurgical Reaction</h3>
+  <p>ปฏิกิริยาทางโลหะวิทยา (เช่น การตกตะกอน, การเปลี่ยนเฟส) ทำให้ <strong>slope ของ creep rupture curve เปลี่ยน (หักงอเป็นจุด A, B, C)</strong> — บ่งชี้ว่ากลไกการวิบัติเปลี่ยนไปตามเวลา/อุณหภูมิ ต้องระวังในการ extrapolate ข้อมูลอายุการใช้งานระยะยาว</p>
+
+  <div class="box extra">
+    <p class="box-t">เนื้อหาเสริม — Creep กับงานเชื่อม</p>
+    <p style="margin:0">ในงานอุณหภูมิสูง เหล็ก Cr-Mo (เช่น P22, P91) เป็นวัสดุหลัก จุดอ่อน creep มักอยู่ที่ <strong>Type IV cracking</strong> ในบริเวณ fine-grained HAZ ของรอยเชื่อม การทำ <strong>PWHT (Post-Weld Heat Treatment)</strong> ที่ถูกต้องจึงสำคัญมากต่ออายุ creep การทดสอบที่เกี่ยวข้อง: creep rupture test, stress rupture test ตาม ASTM E139</p>
+  </div>
+</section>
+
+<!-- ============ SECTION 12 ============ -->
+<section id="s12">
+  <div class="sec-head"><span class="sec-num">12</span><h2>Chemical Properties &amp; Metallography</h2></div>
+  <p class="slideref">SLIDE 25–27</p>
+
+  <h3>ชนิดของ Plain Carbon Steel &amp; ความเชื่อมได้ (Weldability)</h3>
+  <div class="tbl-scroll">
+  <table>
+    <thead>
+      <tr><th>ชื่อสามัญ</th><th>ปริมาณคาร์บอน</th><th>การใช้งานทั่วไป</th><th>ความเชื่อมได้</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>Ingot Iron</td><td class="num">0.03% max</td><td>Enameling, galvanizing, deep drawing sheet/strip</td><td>Excellent</td></tr>
+      <tr><td>Low-Carbon Steel</td><td class="num">0.15% max</td><td>Welding electrodes, special plate/shapes, sheet, strip</td><td>Excellent</td></tr>
+      <tr><td>Mild Steel</td><td class="num">0.15–0.30%</td><td>Structural shape, plate, bar</td><td>Good</td></tr>
+      <tr><td>Medium Carbon Steel</td><td class="num">0.30–0.50%</td><td>Machinery parts</td><td>Fair (ต้อง preheat &amp; มักต้อง postheat)</td></tr>
+      <tr><td>High Carbon Steel</td><td class="num">0.50–1.00%</td><td>Spring, dies, railroad rails</td><td>Poor (เชื่อมยาก ต้อง preheat + postheat เพียงพอ)</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <p><strong>หลักสำคัญ:</strong> ยิ่งคาร์บอนสูง → ความเชื่อมได้ยิ่งลดลง (เสี่ยง hard martensite + hydrogen cracking) → ต้อง preheat/postheat มากขึ้น</p>
+
+  <div class="box formula">
+    <p class="box-t">เนื้อหาเสริม — Carbon Equivalent (CE)</p>
+    <div class="eq">CE = C + Mn/6 + (Cr+Mo+V)/5 + (Ni+Cu)/15</div>
+    <p class="where">สูตร IIW ประเมินความเชื่อมได้: <code>CE &lt; 0.40</code> เชื่อมง่าย · <code>0.40–0.60</code> ต้อง preheat · <code>&gt; 0.60</code> ต้อง preheat สูง + ควบคุม hydrogen เข้มงวด (สอดคล้องกับตาราง weldability ด้านบน)</p>
+  </div>
+
+  <h3>AISI–SAE Designations (Carbon &amp; Low-Alloy Steel)</h3>
+  <p>ระบบเลข 4 หลัก: สองหลักแรกบอกกลุ่มธาตุผสมหลัก สองหลักท้ายบอก % คาร์บอน (×100) ตัวอย่างจาก slide:</p>
+  <div class="tbl-scroll">
+  <table>
+    <thead><tr><th>Series</th><th>Type / Class</th></tr></thead>
+    <tbody>
+      <tr><td class="num">10xx</td><td>Non-resulphurized carbon steel</td></tr>
+      <tr><td class="num">11xx</td><td>Resulphurized carbon steel (free-machining)</td></tr>
+      <tr><td class="num">13xx</td><td>Manganese 1.75%</td></tr>
+      <tr><td class="num">23xx / 25xx</td><td>Nickel 3.50% / 5.00%</td></tr>
+      <tr><td class="num">31xx / 33xx</td><td>Nickel-Chromium</td></tr>
+      <tr><td class="num">40xx / 41xx</td><td>Molybdenum / Chromium-Molybdenum</td></tr>
+      <tr><td class="num">43xx / 46xx / 47xx</td><td>Ni-Cr-Mo combinations</td></tr>
+      <tr><td class="num">51xx / 5xxxx</td><td>Chromium (5xxxx = Cr + C 1.00%)</td></tr>
+      <tr><td class="num">61xx</td><td>Cr-Vanadium</td></tr>
+      <tr><td class="num">86xx / 87xx</td><td>Ni-Cr-Mo</td></tr>
+      <tr><td class="num">92xx</td><td>Mn-Silicon (Si 2.00%)</td></tr>
+      <tr><td class="num">93xx / 94xx / 97xx / 98xx</td><td>Ni-Cr-Mo (สัดส่วนต่าง ๆ)</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <h3>Compositions of Some Stainless Steels</h3>
+  <div class="tbl-scroll">
+  <table>
+    <caption>องค์ประกอบ Cr/Ni ตามกลุ่ม (จาก slide)</caption>
+    <thead><tr><th>กลุ่ม</th><th>ตัวอย่าง AISI</th><th>Cr (%)</th><th>Ni (%)</th><th>ลักษณะ</th></tr></thead>
+    <tbody>
+      <tr><td><strong>Austenitic</strong></td><td>304, 304L, 310, 316, 321</td><td>16–26</td><td>8–22</td><td>เชื่อมได้ดี, ไม่ติดแม่เหล็ก, C ต่ำ (≤0.08, L=0.03)</td></tr>
+      <tr><td><strong>Martensitic</strong></td><td>403, 410, 420</td><td>11.5–14</td><td>—</td><td>ชุบแข็งได้, ต้อง preheat/PWHT</td></tr>
+      <tr><td><strong>Ferritic</strong></td><td>430, 446</td><td>14–27</td><td>—</td><td>ติดแม่เหล็ก, ไม่ชุบแข็งด้วยความร้อน</td></tr>
+      <tr><td><strong>Precipitation Hardening</strong></td><td>15-5, 17-4, 17-7</td><td>15–17</td><td>4–7</td><td>strength สูง (+Cu/Al)</td></tr>
+      <tr><td><strong>Duplex</strong></td><td>329, 3RE60, 44LN</td><td>18–25</td><td>4.5–6</td><td>Austenite+Ferrite, ทน corrosion + strength สูง</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <p style="font-size:14px;color:var(--ink-soft)">หมายเหตุจาก slide: Phosphorus ≤ 0.06% max ในหลายเกรด; Sulfur ≤ 0.030% max</p>
+
+  <h3>Metallography — Macro &amp; Micro</h3>
+  <ul>
+    <li><strong>Weld Photo-Macrographs</strong> — ภาคตัดขวางรอยเชื่อมหลังกัดกรด (etch) ที่กำลังขยายต่ำ เห็น weld bead, จำนวน pass, การหลอมละลาย (fusion), penetration, HAZ และ defect ขนาดใหญ่</li>
+    <li><strong>Photomicrographs</strong> — กำลังขยายสูง เห็นโครงสร้างจุลภาค (grain structure, dendrite ในเนื้อเชื่อม, การเปลี่ยนเฟสใน HAZ เช่น martensite/bainite/ferrite-pearlite)</li>
+  </ul>
+
+  <div class="box extra">
+    <p class="box-t">เนื้อหาเสริม — Macro-etch test ในงาน Qualification</p>
+    <p style="margin:0">Macro-etch (มักใช้กรด nital หรือ ammonium persulfate) เป็น DT มาตรฐานสำหรับตรวจ fillet/groove weld ใน AWS D1.1 เพื่อวัด <strong>fusion, leg size, throat, root penetration</strong> และตรวจหา crack/lack of fusion/porosity บนภาคตัด — เกณฑ์ทั่วไป: ต้อง fusion สมบูรณ์ที่ราก ไม่มี crack และ porosity/inclusion ไม่เกินที่กำหนด</p>
+  </div>
+</section>
+
+<!-- ============ SECTION 13 ============ -->
+<section id="s13">
+  <div class="sec-head"><span class="sec-num">13</span><h2>สรุปเร็ว: ทดสอบอะไร เพื่อดูอะไร</h2></div>
+  <p class="slideref">SUMMARY TABLE</p>
+
+  <div class="tbl-scroll">
+  <table>
+    <thead>
+      <tr><th>การทดสอบ</th><th>วัด/ประเมินอะไร</th><th>มาตรฐานหลัก</th></tr>
+    </thead>
+    <tbody>
+      <tr><td><strong>Tension Test</strong></td><td>UTS, Yield, Elongation, RA, E, Toughness</td><td>ASTM E8</td></tr>
+      <tr><td><strong>Fillet Shear Test</strong></td><td>Shear strength ของ fillet weld (τ = P/ℓa)</td><td>AWS B4.0</td></tr>
+      <tr><td><strong>Bend Test</strong> (face/root/side)</td><td>Ductility &amp; soundness ของรอยเชื่อม</td><td>AWS D1.1, ASME IX</td></tr>
+      <tr><td><strong>Nick-Break Test</strong></td><td>Internal defect (porosity, slag, fusion)</td><td>AWS B4.0, API 1104</td></tr>
+      <tr><td><strong>Charpy V-Notch</strong></td><td>Impact toughness, transition temp (DBTT)</td><td>ASTM E23</td></tr>
+      <tr><td><strong>Plane Strain (K<sub>IC</sub>)</strong></td><td>Fracture toughness เชิงปริมาณ</td><td>ASTM E399</td></tr>
+      <tr><td><strong>Drop Weight Test</strong></td><td>Nil-Ductility Transition (NDT) temp</td><td>ASTM E208</td></tr>
+      <tr><td><strong>Hardness Test</strong></td><td>ความแข็ง HAZ/weld, ประมาณ tensile, over-hardening</td><td>ASTM E18/E10/E384</td></tr>
+      <tr><td><strong>Fatigue / S–N Test</strong></td><td>อายุภายใต้โหลดวน, endurance limit</td><td>ASTM E466</td></tr>
+      <tr><td><strong>Creep / Stress Rupture</strong></td><td>พฤติกรรมที่อุณหภูมิสูง, อายุ rupture</td><td>ASTM E139</td></tr>
+      <tr><td><strong>Macro/Micro-etch</strong></td><td>Fusion, penetration, โครงสร้างจุลภาค, defect</td><td>AWS B4.0, ASTM E3/E407</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <div class="box warn">
+    <p class="box-t">จุดที่ออกสอบบ่อย (Key Exam Points)</p>
+    <ul style="margin:0">
+      <li><strong>Offset method 0.2%</strong> — สำหรับวัสดุที่ไม่มี yield point ชัดเจน</li>
+      <li><strong>True stress ไต่ขึ้นเสมอ</strong> ส่วน engineering stress โค้งลงหลัง necking</li>
+      <li><strong>τ = P/(ℓ × a)</strong> — สูตร shear ของ fillet weld; a = theoretical throat</li>
+      <li><strong>Face / Root / Side bend</strong> — รู้ว่าด้านไหนรับแรงดึงและตรวจอะไร</li>
+      <li><strong>CVN: 10×10×55 mm, notch 45°, R=0.25 mm</strong></li>
+      <li><strong>DBTT &amp; NDT</strong> — เหล็กยิ่งเย็นยิ่งเปราะ; cleavage=เปราะ, fibrous=เหนียว</li>
+      <li><strong>Endurance limit มีในเหล็ก ไม่มีในอะลูมิเนียม</strong></li>
+      <li><strong>Fatigue ขึ้นกับ joint geometry มากกว่าเกรดเหล็ก</strong></li>
+      <li><strong>Creep 3 ระยะ</strong>; ระยะ 2 (steady-state) ใช้ออกแบบ</li>
+      <li><strong>คาร์บอนสูง → weldability ต่ำ → ต้อง preheat/postheat</strong>; ใช้ CE ประเมิน</li>
+    </ul>
+  </div>
+</section>
+
+<footer>
+  <p>Sheet สรุปจาก slide deck "Testing for Evaluation of Welded Joints" — Assoc.Prof.Dr.Bovornchok Poopat (KMUTT)<br>
+  เนื้อหาเรียงตามลำดับ slide ทั้ง 27 หน้า · กล่องสีเขียว (✚) = เนื้อหาเสริมนอก slide สำหรับผู้เรียน · จัดทำเพื่อการทบทวน</p>
+</footer>
+
+</div>
+</body>
+</html>
